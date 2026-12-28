@@ -46,8 +46,6 @@ The January dates are labels for synthetic forecasts. The demo collapses 48 raw 
 
 ## Reference and attribution
 
-Hridayjit Nanda’s [Databricks Weather Monitor](https://github.com/HridayjitNanda1/Databricks_Project) and accompanying Saras sample report informed the assignment scope. The reference repository declared no code license at inspection. WeatherFlow uses newly written code, SQL, documentation and synthetic demo captures. It contains no upstream code, notebook, data or media.
 
 Live forecast data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). WeatherFlow reorganizes the data into hourly facts and daily aggregates.
 
-[Simple viva notes](VIVA.md)
