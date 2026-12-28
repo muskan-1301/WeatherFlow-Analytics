@@ -1,5 +1,7 @@
 # WeatherFlow Analytics
 
+**Live demo** · [Open WeatherFlow Analytics](https://appapppy-ck5k8sg6qiwpxmqnsu9b9b.streamlit.app/)
+
 A Saras **Data Pipelines with Databricks and Airflow** course project. It collects hourly forecasts for Chandigarh, New Delhi and Mumbai, keeps each published capture, and reports daily conditions using one revision per city and UTC hour.
 
 ## Local demo
