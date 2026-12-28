@@ -4,6 +4,8 @@
 
 A Saras **Data Pipelines with Databricks and Airflow** course project. It collects hourly forecasts for Chandigarh, New Delhi and Mumbai, keeps each published capture, and reports daily conditions using one revision per city and UTC hour.
 
+The hosted dashboard opens to the synthetic Chandigarh sample. Select **Live forecast** and **Fetch forecast** to request Open-Meteo data. If the provider is unavailable, the dashboard labels and displays the sample or the last successful forecast for the session.
+
 ## Local demo
 
 Python 3.10+ and its bundled SQLite are enough for the preview and unit tests.
