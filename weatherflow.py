@@ -78,28 +78,28 @@ def retry_delay(header, attempt):
             return 2 ** attempt
 
 
-def fetch(city, opener=urlopen, sleep=time.sleep):
+def fetch(city, opener=urlopen, sleep=time.sleep, *, attempts=3, timeout=15):
     _, latitude, longitude = CITIES[city]
     query = urlencode({
         "latitude": latitude, "longitude": longitude, "hourly": ",".join(MEASURES),
         "timezone": "UTC", "forecast_days": 2,
     })
-    for attempt in range(3):
+    for attempt in range(attempts):
         try:
-            with opener(f"https://api.open-meteo.com/v1/forecast?{query}", timeout=15) as response:
+            with opener(f"https://api.open-meteo.com/v1/forecast?{query}", timeout=timeout) as response:
                 raw = response.read()
             decode(raw)
             return raw
         except HTTPError as error:
             header = error.headers.get("Retry-After") if error.headers else None
             error.close()
-            if error.code not in {408, 429, 500, 502, 503, 504} or attempt == 2:
+            if error.code not in {408, 429, 500, 502, 503, 504} or attempt == attempts - 1:
                 raise
             delay = retry_delay(header, attempt)
             if delay > 60:
                 raise
         except (URLError, TimeoutError, ConnectionError):
-            if attempt == 2:
+            if attempt == attempts - 1:
                 raise
             delay = retry_delay(None, attempt)
         logging.warning("Retrying %s after %.1f seconds", city, delay)
@@ -165,7 +165,8 @@ def sample(root):
             publish(root, "chandigarh", raw, captured, suffix="demo")
 
 
-def preview(root):
+def preview(root, *, include_hourly=False):
+    """Run the SQLite preview and optionally return its selected hourly rows."""
     _, captures, readings = read_landing(root)
     with closing(sqlite3.connect(":memory:")) as db:
         db.row_factory = sqlite3.Row
@@ -179,7 +180,11 @@ def preview(root):
         db.executemany("INSERT INTO silver_capture VALUES (?, ?, ?)", captures)
         db.executemany("INSERT INTO silver_hour VALUES (?, ?, ?, ?, ?)", readings)
         db.execute(f"CREATE VIEW hourly_fact AS {(SQL / 'latest.sql').read_text()}")
-        return [dict(row) for row in db.execute((SQL / "daily.sql").read_text() + " ORDER BY f.utc_date, f.city")]
+        daily = [dict(row) for row in db.execute((SQL / "daily.sql").read_text() + " ORDER BY f.utc_date, f.city")]
+        if include_hourly:
+            hourly = [dict(row) for row in db.execute("SELECT * FROM hourly_fact ORDER BY valid_hour, city")]
+            return daily, hourly
+        return daily
 
 
 def main():
